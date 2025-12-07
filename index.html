@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>HRM Pro v3.0 - Responsive</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <h2>HRM Pro</h2>
+        <button id="burger" class="burger" aria-label="toggle menu">☰</button>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-page="dashboard">Dashboard</button>
+        <button class="nav-btn" data-page="employees">Employees</button>
+        <button class="nav-btn" data-page="performance">Performance</button>
+        <button class="nav-btn" data-page="reports">Reports</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="theme-section">
+          <h4 style="margin: 0 0 10px 0; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;">Theme</h4>
+          <div class="theme">
+            <label class="switch">
+              <input id="themeToggle" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+            <small id="themeLabel">Light Mode</small>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="left">
+          <h1 id="pageTitle">Executive Overview</h1>
+          <p class="sub" id="pageSubtitle">Live system metrics, analytics, and audit logs.</p>
+        </div>
+      </header>
+
+      <section id="dashboard" class="page active">
+        <div class="stats-grid">
+          <div class="card glass">
+            <h3>Total Staff</h3>
+            <p id="totalStaff">0</p>
+          </div>
+          <div class="card glass">
+            <h3>Payroll (Mo)</h3>
+            <p id="totalPayroll">$0</p>
+          </div>
+          <div class="card glass">
+            <h3>Avg Rating</h3>
+            <p id="avgRating">0</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card glass chart-card">
+            <h3>Department Distribution</h3>
+            <canvas id="deptChart"></canvas>
+          </div>
+
+          <div class="card glass">
+            <h3>Audit Log</h3>
+            <ul id="auditLog" class="audit-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="employees" class="page">
+        <div class="page-head">
+          <h2>Employees</h2>
+          <div class="controls">
+            <select id="deptFilter">
+              <option value="">All Departments</option>
+              <option>IT</option><option>HR</option><option>Sales</option><option>Finance</option><option>Marketing</option>
+            </select>
+            <button id="addTalentBtn" class="primary">+ Add Employee</button>
+          </div>
+        </div>
+
+        <div id="employeeList" class="emp-grid"></div>
+      </section>
+
+      <section id="performance" class="page">
+        <div class="page-head">
+          <h2>Performance</h2>
+          <button id="addReviewBtn" class="primary">+ Add Review</button>
+        </div>
+        
+        <h3 style="margin-top: 0;">Employee Performance Ratings</h3>
+        <div id="performanceEmployeeList" class="emp-grid" style="margin-bottom: 20px;">
+            </div>
+
+        <h3>Recent Reviews</h3>
+        <ul id="reviewList" class="review-list"></ul>
+      </section>
+
+      <section id="reports" class="page">
+        <div class="page-head">
+          <h2>Reports</h2>
+          <div class="controls">
+            <button id="viewDataBtn" class="primary">View Data</button>
+            <button id="exportCsvBtn" class="primary">Export CSV</button>
+          </div>
+        </div>
+
+        <div id="reportWrapper" class="card glass report-wrapper hidden">
+          <table id="reportTable" class="report-table">
+            <thead><tr><th>Name</th><th>Dept</th><th>Salary</th><th>Status</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-content glass">
+      <header class="modal-header">
+        <h3 id="modalTitle">Add Employee</h3>
+        <button id="closeModal" class="close">&times;</button>
+      </header>
+      <form id="employeeForm" class="form">
+        <input type="hidden" id="employeeId" />
+
+        <label>Name<input id="name" required /></label>
+        <label>Department
+          <select id="department" required>
+            <option value="">Select</option>
+            <option>IT</option><option>HR</option><option>Sales</option><option>Finance</option><option>Marketing</option>
+          </select>
+        </label>
+        <label>Role<input id="role" required /></label>
+        <label>Email<input id="email" type="email" required /></label>
+        <label>Salary ($)<input id="salary" type="number" min="0" required />
+          <small class="tax">Tax (15%): $<span id="taxAmount">0.00</span></small>
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="primary">Save</button>
+          <button type="button" id="cancelBtn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="bonusModal" class="modal hidden">
+    <div class="modal-content glass">
+      <h3>Add Bonus</h3>
+      <input id="bonusAmount" type="number" placeholder="Amount" />
+      <div class="form-actions">
+        <button id="saveBonus" class="primary">Save</button>
+        <button onclick="closeBonus()" class="danger">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="profileModal" class="modal hidden">
+    <div class="modal-content glass">
+      <h3>Profile</h3>
+      <div id="profileInfo"></div>
+      <div class="form-actions">
+        <button onclick="closeProfile()" class="primary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="reviewModal" class="modal hidden">
+    <div class="modal-content glass">
+      <h3>Add Review</h3>
+      <select id="reviewEmployeeSelect" required>
+        <option value="">Select Employee</option>
+      </select>
+      <select id="reviewRating" required>
+        <option value="">Select Rating (1-5)</option>
+        <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+      </select>
+      <div class="form-actions">
+        <button id="saveReview" class="primary">Save</button>
+        <button onclick="closeReview()" class="danger">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
